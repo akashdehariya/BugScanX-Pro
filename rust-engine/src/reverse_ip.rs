@@ -34,11 +34,12 @@ pub async fn lookup(raw_target: &str, timeout_ms: u64) -> ReverseIpResult {
     res.resolved_ip = ip.to_string();
     let ip_s = res.resolved_ip.clone();
 
+    let rev_path = format!("/reverseiplookup/?q={ip_s}");
     let (ptr_res, ht_res) = tokio::join!(
         dns::reverse_ptr(&ip_s, timeout_ms.max(3000)),
         https_get(
             "api.hackertarget.com",
-            &format!("/reverseiplookup/?q={ip_s}"),
+            &rev_path,
             timeout_ms.max(7000)
         ),
     );

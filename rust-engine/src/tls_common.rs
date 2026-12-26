@@ -65,7 +65,10 @@ pub fn insecure_connector() -> TlsConnector {
     CONNECTOR
         .get_or_init(|| {
             init_crypto();
-            let mut config = ClientConfig::builder()
+            let provider = Arc::new(rustls::crypto::ring::default_provider());
+            let mut config = ClientConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()
+                .expect("TLS versions")
                 .dangerous()
                 .with_custom_certificate_verifier(Arc::new(NoVerifyCert))
                 .with_no_client_auth();
@@ -82,7 +85,10 @@ pub fn verified_connector() -> TlsConnector {
             init_crypto();
             let mut root_store = RootCertStore::empty();
             root_store.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
-            let mut config = ClientConfig::builder()
+            let provider = Arc::new(rustls::crypto::ring::default_provider());
+            let mut config = ClientConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()
+                .expect("TLS versions")
                 .with_root_certificates(root_store)
                 .with_no_client_auth();
             config.alpn_protocols = vec![b"http/1.1".to_vec()];
