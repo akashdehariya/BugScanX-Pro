@@ -1,0 +1,3 @@
+-keep class com.bugscanx.pro.engine.NativeEngine { *; }
+-keep class com.bugscanx.pro.engine.ScanCallback { *; }
+-keepattributes *Annotation*
